@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>House Tour · Splat Houses</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="viewer">
+    <canvas id="canvas"></canvas>
+    <div id="loading" class="overlay"><div class="spinner"></div><p id="loading-text">Loading tour…</p></div>
+    <div class="toolbar">
+        <a href="./" class="btn" title="All tours">←</a>
+        <div class="segmented" role="group" aria-label="Navigation mode">
+            <button id="mode-walk" class="btn">Walk</button>
+            <button id="mode-orbit" class="btn">Overview</button>
+        </div>
+        <button id="reset" class="btn" title="Back to start">Reset</button>
+        <button id="share" class="btn">Share</button>
+        <button id="fullscreen" class="btn" title="Fullscreen">⛶</button>
+    </div>
+    <div id="banner" class="banner" hidden>
+        <span>Instant preview: the full-quality tour is still processing.</span>
+        <a id="banner-full" class="btn" hidden>Open full tour</a>
+    </div>
+    <p id="hint" class="hint"></p>
+    <script type="module" src="/src/viewer.ts"></script>
+</body>
+</html>

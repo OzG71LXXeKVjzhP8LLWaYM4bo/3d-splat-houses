@@ -1,0 +1,96 @@
+:root {
+    --bg: #111216;
+    --panel: #1b1d23;
+    --line: #2c2f38;
+    --text: #e9eaee;
+    --muted: #9095a1;
+    --accent: #f08a4b;
+    --ok: #4fbf7f;
+    --bad: #e5604f;
+    color-scheme: dark;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+/* ---------- home page ---------- */
+.page main { max-width: 680px; margin: 0 auto; padding: 48px 20px; }
+h1 { margin: 0 0 8px; font-size: 2rem; }
+h2 { margin-top: 40px; font-size: 1.1rem; }
+.lead { color: var(--muted); margin: 0 0 28px; line-height: 1.5; }
+form { display: grid; gap: 12px; }
+.drop {
+    display: grid; place-items: center; min-height: 140px; padding: 20px; text-align: center;
+    border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; color: var(--muted);
+}
+.drop.over, .drop:hover { border-color: var(--accent); color: var(--text); }
+input[type="text"] {
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font: inherit;
+}
+button, .btn {
+    padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); font: inherit; cursor: pointer; text-decoration: none;
+}
+button[type="submit"] { background: var(--accent); border-color: var(--accent); color: #1a0f08; font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+progress { width: 100%; accent-color: var(--accent); }
+.tips { margin-top: 24px; color: var(--muted); line-height: 1.6; }
+.tips summary { cursor: pointer; color: var(--text); }
+.jobs { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.jobs li {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.job-name { font-weight: 500; color: var(--text); }
+a.job-name { color: var(--accent); }
+.badge { font-size: 0.8rem; padding: 3px 8px; border-radius: 999px; background: var(--line); color: var(--muted); }
+.badge.done { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.badge.failed { background: color-mix(in srgb, var(--bad) 20%, transparent); color: var(--bad); }
+.badge.running::before { content: "● "; color: var(--accent); }
+.error { color: var(--bad); margin: 0; width: 100%; font-size: 0.9rem; }
+.muted { color: var(--muted); }
+
+/* ---------- viewer ---------- */
+.viewer { overflow: hidden; touch-action: none; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+.overlay {
+    position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
+    background: var(--bg); color: var(--muted);
+}
+.overlay[hidden] { display: none; }
+.overlay.error .spinner { display: none; }
+.overlay.error p { color: var(--bad); max-width: 480px; text-align: center; }
+.spinner {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.toolbar {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; padding: 6px; border-radius: 12px;
+    background: rgb(17 18 22 / 0.75); backdrop-filter: blur(8px);
+}
+.toolbar .btn { padding: 8px 12px; }
+.segmented { display: flex; }
+.segmented .btn:first-child { border-radius: 8px 0 0 8px; }
+.segmented .btn:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #1a0f08; }
+.hint {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); margin: 0;
+    padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; color: var(--muted);
+    background: rgb(17 18 22 / 0.6); white-space: nowrap; max-width: 95vw; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- 3DCT preview ---------- */
+.badge.preview { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); text-decoration: none; }
+.banner {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px;
+    background: rgb(17 18 22 / 0.8); backdrop-filter: blur(8px); font-size: 0.9rem; max-width: 95vw;
+}
+.banner[hidden], .banner .btn[hidden] { display: none; }
+.banner .btn { padding: 6px 10px; background: var(--accent); border-color: var(--accent); color: #1a0f08; }
