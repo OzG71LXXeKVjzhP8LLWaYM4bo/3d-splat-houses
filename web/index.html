@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Splat Houses</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="page">
+    <main>
+        <h1>Splat Houses</h1>
+        <p class="lead">Upload a walkthrough video of a house. It's turned into a 3D Gaussian splat you can tour in the browser.</p>
+
+        <form id="upload-form">
+            <label id="drop" class="drop">
+                <input id="file" type="file" accept="video/*" hidden>
+                <span id="drop-text">Drop a video here or <u>choose a file</u></span>
+            </label>
+            <input id="name" type="text" placeholder="Name (e.g. 12 Oak Street)">
+            <button id="submit" type="submit" disabled>Upload &amp; process</button>
+            <progress id="progress" max="1" value="0" hidden></progress>
+            <p id="message" role="status"></p>
+        </form>
+
+        <details class="tips">
+            <summary>How to film for best results</summary>
+            <ul>
+                <li>Walk slowly and hold the phone steady. Shoot landscape, 4K/30 or 1080p/60.</li>
+                <li>Overlap a lot: walk a slow loop around each room and move through doorways gradually.</li>
+                <li>Don't turn fast or point the camera at a blank wall for long.</li>
+                <li>Keep the lighting consistent. Avoid people moving, and avoid aiming straight at bright windows.</li>
+                <li>1–3 minutes per area works best. Very long whole-house videos aren't supported yet.</li>
+            </ul>
+        </details>
+
+        <h2>Tours</h2>
+        <ul id="jobs" class="jobs"><li class="muted">Loading…</li></ul>
+    </main>
+    <script type="module" src="/src/upload.ts"></script>
+</body>
+</html>

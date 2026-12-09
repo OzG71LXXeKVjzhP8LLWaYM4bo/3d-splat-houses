@@ -1,0 +1,3 @@
+# Local requirements for deploying/running the Modal app.
+# GPU dependencies (COLMAP, gsplat, torch, ...) are defined in common.py images.
+modal>=1.0
