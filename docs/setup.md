@@ -37,7 +37,7 @@ To check it worked, run `uv run modal app list`. You should see a table instead 
 
 ```bash
 cd backend
-uv run modal run ct3d.py::smoke          # 3DCT: CUDA 13 driver, flash-attn, weights, memory at 16/64 views
+uv run modal run ct3d.py::smoke --views 16,64,128   # 3DCT stack check (L40S: ~1-6 s, 5/14/26 GB peak)
 ```
 
 The first run builds the images, which takes roughly 20–40 minutes in total for `gpu_image` (compiles gsplat), `da3_image` and `ct3d_image`. Later runs reuse them.

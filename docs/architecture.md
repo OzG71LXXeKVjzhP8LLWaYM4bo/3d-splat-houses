@@ -11,7 +11,7 @@ Browser (web/)                         Modal (backend/)
                                                                        1 frames             frames.py
                                                                        2 poses + depth ──►  COLMAP (CPU, same container)
                                                                                         └►  da3_reconstruct (H100)  da3.py
-                                                                       3 preview  ──────►  ct3d_reconstruct (H100) ct3d.py
+                                                                       3 preview  ──────►  ct3d_reconstruct (L40S) ct3d.py
                                                                        4 train (gsplat)     gsplat_init.py
                                                                        5 export (.sog)
  index.html ◄─ GET /jobs/<id> (poll 5 s) ── modal.Dict "splat-jobs"
@@ -35,7 +35,7 @@ Each model needs its own software stack, so each GPU step runs in its own image.
 | `web_image` | `api` | Python 3.11, FastAPI, no GPU |
 | `gpu_image` | `process_scene`: ffmpeg, COLMAP, gsplat, splat-transform | CUDA 12.4 devel, torch 2.4.1, gsplat v1.5.3 (compiled at build), Node 22 |
 | `da3_image` | `da3_reconstruct` | torch 2.5.1, xformers, Depth Anything 3 |
-| `ct3d_image` | `ct3d_reconstruct`, `ct3d_smoke` | CUDA 13.0 devel, Python 3.10, torch 2.9, flash-attn, 3DCT repo at a pinned commit |
+| `ct3d_image` | `ct3d_reconstruct`, `ct3d_smoke` | CUDA 13.0 devel, Python 3.11, torch 2.9, flash-attn, 3DCT repo at a pinned commit |
 
 GPU functions exchange data through the Volume. The caller copies inputs into `jobs/<id>/<step>/` and commits. The callee reloads, writes `out/` and commits. The caller then reloads, copies the results back to local disk and deletes the hand-off folder (`pipeline.volume_workdir`).
 
@@ -91,7 +91,7 @@ Computed from the final camera poses:
 - `center` and a sample of `cameras`, used to frame the Overview view.
 - `antialiased: true`: the viewer must render the splat with anti-aliasing to match training.
 
-## Step 3: Instant preview with 3D Consistency Tokens (`ct3d.py`, H100)
+## Step 3: Instant preview with 3D Consistency Tokens (`ct3d.py`, L40S)
 
 Runs when `preview=True` (the default) or `recon="ct3d_init"`. It is **non-fatal**: any error, or a portrait video, is recorded in `preview_error`, and training continues.
 

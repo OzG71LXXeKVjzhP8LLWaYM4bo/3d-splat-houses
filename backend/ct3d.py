@@ -36,7 +36,8 @@ def _load_model():
     sys.path.insert(0, CT3D_DIR)
     from src.model import get_model
 
-    cfg = EasyDict(yaml.safe_load(open(f"{CT3D_DIR}/configs/model/consistency_tokens.yaml")))
+    raw = yaml.safe_load(open(f"{CT3D_DIR}/configs/model/consistency_tokens.yaml"))
+    cfg = EasyDict({k: _yaml_number(v) for k, v in raw.items()})
     model = get_model(cfg)
     ckpt = hf_hub_download(WEIGHTS_REPO, WEIGHTS_FILE)
     models_volume.commit()  # cache the weights
@@ -46,6 +47,16 @@ def _load_model():
     if missing or unexpected:
         raise RuntimeError(f"3DCT checkpoint mismatch: missing={missing[:5]} unexpected={unexpected[:5]}")
     return model.cuda().eval()
+
+
+def _yaml_number(v):
+    """PyYAML (YAML 1.1) reads `1e-2` as a string; Hydra, which the repo uses, reads it as a float."""
+    if isinstance(v, str):
+        try:
+            return float(v)
+        except ValueError:
+            return v
+    return v
 
 
 @app.function(image=ct3d_image, gpu=CT3D_GPU, timeout=60 * 60,

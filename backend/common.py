@@ -17,8 +17,8 @@ CT3D_REPO = "https://github.com/stnamjef/3DConsistencyTokens.git"
 CT3D_REF = "74301f5118813ab94976a2f640ddf338dd4d1de5"
 GSPLAT_INIT_SCRIPT = "/opt/gsplat_init.py"
 HERE = Path(__file__).parent
-# GPU types (Modal needs a payment method for H100s). Override with env vars, e.g. CT3D_GPU=L40S.
-CT3D_GPU = os.environ.get("CT3D_GPU", "H100")
+# GPU types; override with env vars, e.g. CT3D_GPU=H100 or DA3_GPU=A100-80GB.
+CT3D_GPU = os.environ.get("CT3D_GPU", "L40S")  # 128 views peak at ~26 GB
 DA3_GPU = os.environ.get("DA3_GPU", "H100")
 BUILD_GPU = "L40S"  # only used to compile CUDA extensions while building images
 # Source builds inside images (gsplat, 3DCT requirements) also go through uv.

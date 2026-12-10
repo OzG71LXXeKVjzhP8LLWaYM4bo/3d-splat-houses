@@ -11,7 +11,7 @@ phone video ─► frames ─► camera poses + depth ─► instant preview ─
 - **Viewer:** *Walk* mode (WASD and drag, starting where you filmed) and *Overview* mode (orbit), plus share and fullscreen. Works on desktop and mobile.
 - **Backend:** runs on [Modal](https://modal.com) serverless GPUs, so there are no servers to manage.
 
-> **Status:** research prototype. The code is complete and unit-tested locally, but the GPU pipeline hasn't run end-to-end on Modal yet. Start with the smoke test in [docs/setup.md](docs/setup.md).
+> **Status:** research prototype. The 3DCT stack passes its smoke test on Modal (L40S, up to 128 views); the full pipeline hasn't run end-to-end on a real video yet. Start with the smoke test in [docs/setup.md](docs/setup.md).
 
 ## Quick start
 
@@ -48,7 +48,7 @@ backend/
   pipeline.py     process_scene: frames → poses/depth → preview → train → export
   frames.py       ffmpeg extraction + sharpest-frame selection
   da3.py          Depth Anything 3 poses + dense depth → COLMAP model (H100)
-  ct3d.py         3D Consistency Tokens preview + training init (H100)
+  ct3d.py         3D Consistency Tokens preview + training init (L40S)
   ct3d_math.py    normalization / Gaussian transforms for 3DCT (numpy, tested)
   colmap_io.py    COLMAP text model read/write (numpy)
   gsplat_init.py  runs gsplat's trainer seeded from 3DCT Gaussians
