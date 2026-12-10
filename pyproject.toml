@@ -1,0 +1,23 @@
+[project]
+name = "splat-houses"
+version = "0.1.0"
+description = "Phone video of a house -> 3D Gaussian splat tour (Modal backend)"
+readme = "README.md"
+requires-python = ">=3.11,<3.16"
+# Local dependencies only: the GPU stacks (COLMAP, gsplat, DA3, 3DCT) are built into Modal
+# images in backend/common.py.
+dependencies = [
+    "modal>=1.7",
+]
+
+[dependency-groups]
+dev = [
+    "numpy",
+    "pytest>=8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]

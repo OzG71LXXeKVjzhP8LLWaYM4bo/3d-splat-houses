@@ -28,7 +28,7 @@ Browser (web/)                         Modal (backend/)
 
 ### Container images
 
-Each model needs its own software stack, so each GPU step runs in its own image:
+Each model needs its own software stack, so each GPU step runs in its own image. All Python packages are installed with uv (`uv_pip_install`, and `uv pip install --system` for source builds):
 
 | Image | Runs | Stack |
 |---|---|---|

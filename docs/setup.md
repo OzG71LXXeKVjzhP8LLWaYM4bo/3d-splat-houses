@@ -2,38 +2,42 @@
 
 ## Prerequisites
 
-- Python 3.10+ and Node 20+ locally.
-- A [Modal](https://modal.com) account. GPU time is billed per second; check your credits before benchmarking.
-- Nothing GPU-related runs locally. All heavy work runs on Modal.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python (it installs a suitable Python 3.11+ itself), and Node 20+ for the web app.
+- A [Modal](https://modal.com) account. GPU time is billed per second, so check your credits before benchmarking.
+- Nothing GPU-related runs locally; all heavy work runs on Modal.
 
-## 1. Install the Modal CLI (project virtual environment)
+## 1. Install dependencies
 
 ```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -r backend/requirements.txt pytest numpy   # Windows
-# macOS/Linux: .venv/bin/python -m pip install -r backend/requirements.txt pytest numpy
+uv sync            # creates .venv from pyproject.toml + uv.lock (modal; dev: pytest, numpy)
 ```
+
+- Add a local dependency: `uv add <pkg>` (or `uv add --dev <pkg>`).
+- Upgrade: `uv lock --upgrade && uv sync`.
+
+GPU-side packages (torch, gsplat, DA3, 3DCT) are not local dependencies. They are installed with uv inside the Modal images defined in `backend/common.py` (`uv_pip_install`, plus `uv pip install --system` for source builds).
 
 ## 2. Log in to Modal
 
 ```bash
-.venv/Scripts/python -m modal setup
+uv run modal setup
 ```
 
 This opens a browser; approve the request, and a token is saved to `~/.modal.toml`.
 
+**Image builder version:** Modal 1.7 needs image builder `2025.06` or newer. If you get `Image builder version 2024.10 is no longer supported`, set `MODAL_IMAGE_BUILDER_VERSION=2025.06` for each command, add `image_builder_version = "2025.06"` to your profile in `~/.modal.toml`, or raise the workspace default in the Modal dashboard.
+
 **Windows notes:**
 - `Error: 'charmap' codec can't encode characters`: the console isn't UTF-8. Prefix Modal commands with `PYTHONUTF8=1 PYTHONIOENCODING=utf-8` (Git Bash), or run `set PYTHONUTF8=1` (cmd) or `$env:PYTHONUTF8=1` (PowerShell) first.
-- `The modal command was not found on your path`: use `python -m modal …` from the venv, or activate it first (`.venv\Scripts\activate`).
-- **No browser:** create a token in the Modal dashboard (Settings → API Tokens), then run `python -m modal token set --token-id ak-… --token-secret as-…`.
+- **No browser:** create a token in the Modal dashboard (Settings → API Tokens), then run `uv run modal token set --token-id ak-… --token-secret as-…`.
 
-Check it worked: `python -m modal app list` prints a table instead of "Token missing".
+To check it worked, run `uv run modal app list`. You should see a table instead of "Token missing".
 
 ## 3. Verify the GPU stacks (recommended first run)
 
 ```bash
 cd backend
-python -m modal run ct3d.py::smoke          # 3DCT: CUDA 13 driver, flash-attn, weights, memory at 16/64 views
+uv run modal run ct3d.py::smoke          # 3DCT: CUDA 13 driver, flash-attn, weights, memory at 16/64 views
 ```
 
 The first run builds the images, which takes roughly 20–40 minutes in total for `gpu_image` (compiles gsplat), `da3_image` and `ct3d_image`. Later runs reuse them.
@@ -42,10 +46,10 @@ The first run builds the images, which takes roughly 20–40 minutes in total fo
 
 ```bash
 cd backend
-python -m modal run app.py --video ../house.mp4                         # defaults: pose_method=auto, recon=train, preview on
-python -m modal run app.py --video ../house.mp4 --pose-method da3       # force DA3 poses
-python -m modal run app.py --video ../house.mp4 --recon ct3d_init       # 3DCT-initialised training
-python -m modal run app.py::bench --video ../house.mp4 --recons train,ct3d_init
+uv run modal run app.py --video ../house.mp4                         # defaults: pose_method=auto, recon=train, preview on
+uv run modal run app.py --video ../house.mp4 --pose-method da3       # force DA3 poses
+uv run modal run app.py --video ../house.mp4 --recon ct3d_init       # 3DCT-initialised training
+uv run modal run app.py::bench --video ../house.mp4 --recons train,ct3d_init
 ```
 
 Use a short (about 60 s) landscape clip of one room for a first test.
@@ -53,7 +57,7 @@ Use a short (about 60 s) landscape clip of one room for a first test.
 ## 5. Web app
 
 ```bash
-python -m modal serve app.py      # dev API with live reload (or: python -m modal deploy app.py)
+uv run modal serve app.py      # dev API with live reload (or: uv run modal deploy app.py)
 cp web/.env.example web/.env      # set VITE_API_URL to the printed URL
 cd web && npm install && npm run dev
 ```
@@ -75,16 +79,16 @@ To deploy, run `npm run build` and serve `web/dist/` from any static host (Cloud
 ## Useful commands
 
 ```bash
-python -m modal volume ls splat-data jobs/<id>              # a job's files
-python -m modal volume get splat-data jobs/<id>/report.json .
-python -m modal volume get splat-data jobs/<id>/scene.ply .
-python -m modal app logs splat-houses                       # live logs
+uv run modal volume ls splat-data jobs/<id>              # a job's files
+uv run modal volume get splat-data jobs/<id>/report.json .
+uv run modal volume get splat-data jobs/<id>/scene.ply .
+uv run modal app logs splat-houses                       # live logs
 ```
 
 ## Tests
 
 ```bash
-cd backend && python -m pytest tests -q
+uv run pytest
 cd web && npx tsc --noEmit && npx vite build
 ```
 

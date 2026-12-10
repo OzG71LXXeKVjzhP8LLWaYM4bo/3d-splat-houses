@@ -14,7 +14,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from common import DATA_DIR, MODELS_DIR, app, da3_image, models_volume, volume
+from common import DA3_GPU, DATA_DIR, MODELS_DIR, app, da3_image, models_volume, volume
 
 # DA3-LARGE-1.1 is CC BY-NC 4.0 (non-commercial). DA3-BASE / DA3-SMALL are Apache-2.0.
 DEFAULT_MODEL = "depth-anything/DA3-LARGE-1.1"
@@ -23,7 +23,7 @@ CONF_PERCENTILE = 40.0   # drop the least confident 40% of pixels (DA3's own exp
 FAR_PERCENTILE = 98.0    # per frame, drop the farthest pixels (windows, mirrors, sky)
 
 
-@app.function(image=da3_image, gpu="H100", timeout=60 * 60,
+@app.function(image=da3_image, gpu=DA3_GPU, timeout=60 * 60,
               volumes={DATA_DIR: volume, MODELS_DIR: models_volume})
 def da3_reconstruct(work_rel: str, condition_on_input: bool = False, model_id: str = DEFAULT_MODEL,
                     process_res: int = 504, max_points: int = MAX_POINTS) -> dict:

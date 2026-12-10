@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-from common import CT3D_DIR, DATA_DIR, MODELS_DIR, app, ct3d_image, models_volume, volume
+from common import CT3D_DIR, CT3D_GPU, DATA_DIR, MODELS_DIR, app, ct3d_image, models_volume, volume
 
 WEIGHTS_REPO = "stnamjef/3DConsistencyTokens"
 WEIGHTS_FILE = "dl3dv_544x960.pt"   # posed model, 544x960, trained with 16-128 context views
@@ -48,7 +48,7 @@ def _load_model():
     return model.cuda().eval()
 
 
-@app.function(image=ct3d_image, gpu="H100", timeout=60 * 60,
+@app.function(image=ct3d_image, gpu=CT3D_GPU, timeout=60 * 60,
               volumes={DATA_DIR: volume, MODELS_DIR: models_volume})
 def ct3d_reconstruct(work_rel: str, max_views: int = 64, evaluate: bool = False,
                      preview_max: int = PREVIEW_MAX, init_max: int = INIT_MAX) -> dict:
@@ -187,7 +187,7 @@ def _score(gaussians, tgt, cfg, rasterize, psnr, ssim, lpips, chunk: int = 4) ->
 
 # ---------------------------------------------------------------- smoke test
 
-@app.function(image=ct3d_image, gpu="H100", timeout=30 * 60, volumes={MODELS_DIR: models_volume})
+@app.function(image=ct3d_image, gpu=CT3D_GPU, timeout=30 * 60, volumes={MODELS_DIR: models_volume})
 def ct3d_smoke(view_counts: list[int]) -> list[dict]:
     """Synthetic forward passes: checks the CUDA 13 / flash-attn stack, weights and memory."""
     import subprocess
@@ -235,7 +235,7 @@ def ct3d_smoke(view_counts: list[int]) -> list[dict]:
 
 
 @app.local_entrypoint()
-def smoke(views: str = "16,64"):
-    """`modal run ct3d.py::smoke` — verify the 3DCT stack on Modal before running real jobs."""
-    for r in ct3d_smoke.remote([int(v) for v in views.split(",")]):
+def smoke(views: str = "16", gpu: str = "L40S"):
+    """`modal run ct3d.py::smoke [--views 16,64] [--gpu H100]`: verify the 3DCT stack on Modal."""
+    for r in ct3d_smoke.with_options(gpu=gpu).remote([int(v) for v in views.split(",")]):
         print(r)

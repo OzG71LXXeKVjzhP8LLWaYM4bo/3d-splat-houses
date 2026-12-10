@@ -15,18 +15,19 @@ phone video ─► frames ─► camera poses + depth ─► instant preview ─
 
 ## Quick start
 
+Python dependencies are managed with [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`); the web app uses npm.
+
 ```bash
-# 1. Modal CLI + login
-python -m venv .venv
-.venv/Scripts/python -m pip install -r backend/requirements.txt     # macOS/Linux: .venv/bin/python
-.venv/Scripts/python -m modal setup                                 # Windows: prefix with PYTHONUTF8=1
+# 1. Install deps + log in to Modal (Windows: prefix modal commands with PYTHONUTF8=1)
+uv sync
+uv run modal setup
 
 # 2. Process a video (first run builds GPU images, ~20–40 min)
 cd backend
-../.venv/Scripts/python -m modal run app.py --video ../house.mp4
+uv run modal run app.py --video ../house.mp4
 
 # 3. Web app
-../.venv/Scripts/python -m modal serve app.py                       # prints the API URL
+uv run modal serve app.py                                           # prints the API URL
 cd ../web && cp .env.example .env                                   # set VITE_API_URL
 npm install && npm run dev                                          # http://localhost:5173
 ```
